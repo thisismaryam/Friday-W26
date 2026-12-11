@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: friday-w26
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn demo:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: MODEL_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: FRIDAY_MODEL
+        value: openai/gpt-oss-20b
+      - key: BACKUP_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: BACKUP_MODEL
+        value: openai/gpt-oss-120b

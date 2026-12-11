@@ -1,0 +1,13 @@
+# flyctl launch added from .gitignore
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/.env
+**/*.db
+**/*.pyc
+
+# flyctl launch added from .pytest_cache/.gitignore
+# Created by pytest automatically.
+.pytest_cache/**/*
+fly.toml
+.git
