@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRIDAY - Exam Prep Room</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; background: #f9f9f9; color: #333; }
+        h1 { color: #2c3e50; }
+        .box { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        textarea { width: 100%; height: 100px; padding: 0.5rem; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; resize: vertical; }
+        button { background: #3498db; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+        button:hover { background: #2980b9; }
+        button:disabled { background: #bdc3c7; cursor: not-allowed; }
+        #answer { margin-top: 1rem; padding: 1rem; background: #e8f4f8; border-left: 4px solid #3498db; display: none; white-space: pre-wrap; }
+        .error { background: #fadbd8 !important; border-left-color: #e74c3c !important; }
+        .footer { margin-top: 2rem; font-size: 0.85rem; color: #7f8c8d; text-align: center; }
+        .footer a { color: #3498db; }
+    </style>
+</head>
+<body>
+    <h1>FRIDAY: The Exam Prep Room</h1>
+    <p>Ask about SQL, Algebra, or study tips. The assistant will answer from the seeded notes.</p>
+    
+    <div class="box">
+        <textarea id="question" placeholder="e.g., What is a primary key in SQL?"></textarea>
+        <button id="askBtn" onclick="askFriday()">Ask FRIDAY</button>
+        <div id="answer"></div>
+    </div>
+
+    <div class="footer">
+        <p>
+            <a href="/demo" target="_blank">API Manifest</a> | 
+            <a href="/demo/stats" target="_blank">Stats</a> | 
+            <a href="/demo/evals" target="_blank">Evals</a> | 
+            <a href="/health" target="_blank">Health</a>
+        </p>
+        <p>Built for Converge Week 26. Powered by Groq.</p>
+    </div>
+
+    <script>
+        async function askFriday() {
+            const btn = document.getElementById('askBtn');
+            const q = document.getElementById('question').value.trim();
+            const ansDiv = document.getElementById('answer');
+            
+            if (!q) return;
+
+            btn.disabled = true;
+            btn.innerText = "Thinking...";
+            ansDiv.style.display = 'none';
+            ansDiv.className = '';
+
+            // Generate a random visitor ID so they can ask multiple times without hitting the limit immediately
+            const visitorId = "web_" + Math.random().toString(36).substring(2, 10);
+
+            try {
+                const response = await fetch('/demo/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: q, visitor: visitorId })
+                });
+
+                const data = await response.json();
+                
+                ansDiv.style.display = 'block';
+                if (!response.ok) {
+                    ansDiv.innerText = data.error || "Something went wrong.";
+                    ansDiv.classList.add('error');
+                } else {
+                    ansDiv.innerText = data.answer;
+                }
+            } catch (e) {
+                ansDiv.style.display = 'block';
+                ansDiv.innerText = "Failed to connect to the server.";
+                ansDiv.classList.add('error');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Ask FRIDAY";
+            }
+        }
+    </script>
+</body>
+</html>

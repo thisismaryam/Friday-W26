@@ -12,6 +12,7 @@ FRIDAY already a FastAPI app? Keep yours, and add these two lines to it (README.
     import demo
     demo.attach(app)
 """
+from fastapi.responses import FileResponse
 from store import Store
 from guard import SpendCap, Visitors
 import stats
@@ -202,3 +203,8 @@ def attach(app):
 
 app = FastAPI(title=NAME)
 attach(app)
+
+
+@app.get("/")
+def index():
+    return FileResponse(HERE / "index.html")
