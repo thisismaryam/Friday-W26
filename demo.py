@@ -12,6 +12,14 @@ FRIDAY already a FastAPI app? Keep yours, and add these two lines to it (README.
     import demo
     demo.attach(app)
 """
+from store import Store
+from guard import SpendCap, Visitors
+import stats
+import model
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi import APIRouter, Body, FastAPI
 import json
 import os
 import sys
@@ -19,16 +27,9 @@ import threading
 import time
 import uuid
 from pathlib import Path
+from dotenv import load_dotenv
+load_dotenv()
 
-from fastapi import APIRouter, Body, FastAPI
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
-
-import model
-import stats
-from guard import SpendCap, Visitors
-from store import Store
 
 HERE = Path(__file__).parent
 
@@ -36,7 +37,7 @@ HERE = Path(__file__).parent
 VERSION = "1.0.0"
 NAME = "FRIDAY"
 # the problem it solves, 140 characters at most
-ONE_LINE = "Plans the weekly carpool for six friends, from seeded notes."
+ONE_LINE = "An interactive exam prep room that quizzes you on seeded study notes."
 # your https:// address once it is deployed
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8000")
 # this repo, public, on your own account
