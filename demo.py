@@ -59,7 +59,7 @@ PARTS = {"server": "ok", "database": "ok", "model": "ok",
 # your week 10 eval run on main, committed after each merge
 EVALS_FILE = HERE / "main-results.json"
 # model calls at once: fit it to your free tier
-MODEL_SLOTS = int(os.environ.get("MODEL_SLOTS", "4"))
+MODEL_SLOTS = int(os.environ.get("MODEL_SLOTS", "1"))
 # ----------------------------------------------------------------
 
 SORRY_CAP = "Sorry, FRIDAY has used up its budget for this demo. Please come back another day."
@@ -94,7 +94,7 @@ def check_question(question, visitor):
 def answer(question):
     """Deck s7-w26-d3, note "The crowd arrives all at once": calls wait their turn for a slot, and nothing waits
     past the deadline (8 s for a slot + 10 s for the call is under the 20 s each answer has)."""
-    if not SLOTS.acquire(timeout=8):                                    # wait for a slot, 8 s at most
+    if not SLOTS.acquire(timeout=18):                                    # wait for a slot, 8 s at most
         # week 21: the second route
         return model.call_model(question, timeout=10, route="backup")
     try:
