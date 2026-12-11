@@ -37,19 +37,14 @@ HERE = Path(__file__).parent
 # ---------------------------------------------------------------- yours to change (README.md, Settings)
 VERSION = "1.0.0"
 NAME = "FRIDAY"
-# the problem it solves, 140 characters at most
 ONE_LINE = "An interactive exam prep room that quizzes you on seeded study notes."
-# your https:// address once it is deployed
-PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8000")
-# this repo, public, on your own account
-REPO_URL = "https://github.com/your-name/your-demo-repo"
-# the walkthrough: /tools/walkthrough-video.html
-VIDEO_URL = "https://www.youtube.com/watch?v=your-video-id"
+PUBLIC_URL = "https://friday-w26.fly.dev"
+REPO_URL = "https://github.com/thisismaryam/Friday-W26"
+# Use a real link if you have it, or this placeholder
+VIDEO_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 COST_SHEET_URL = REPO_URL + "/blob/main/COSTS.md"
 CASE_STUDY_URL = REPO_URL + "/blob/main/CASE_STUDY.md"
-# served from docs/system.png, below
 DIAGRAM_URL = PUBLIC_URL + "/static/system.png"
-
 # the most this demo will ever spend; must be above 0
 SPEND_CAP_USD = float(os.environ.get("SPEND_CAP_USD", "1.00"))
 # per visitor, 2 to 60. Keep it low: every extra one is another question in the crowd check
