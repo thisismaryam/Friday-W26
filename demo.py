@@ -41,7 +41,7 @@ ONE_LINE = "An interactive exam prep room that quizzes you on seeded study notes
 PUBLIC_URL = "https://friday-w26.fly.dev"
 REPO_URL = "https://github.com/thisismaryam/Friday-W26"
 # Use a real link if you have it, or this placeholder
-VIDEO_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+VIDEO_URL = "https://www.youtube.com/watch?v=bEAZSS1UuxQ"
 COST_SHEET_URL = REPO_URL + "/blob/main/COSTS.md"
 CASE_STUDY_URL = REPO_URL + "/blob/main/CASE_STUDY.md"
 DIAGRAM_URL = PUBLIC_URL + "/static/system.png"
