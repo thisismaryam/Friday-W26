@@ -17,19 +17,21 @@ class Visitors:
 
     def __init__(self, per_hour):
         self.per_hour = per_hour
-        self.asked = {}               # visitor -> the times (in seconds) of their questions in the last hour
+        # visitor -> the times (in seconds) of their questions in the last hour
+        self.asked = {}
         self.lock = threading.Lock()
 
     def take(self, visitor, now):
         """0 when this visitor may ask now (and the question is counted), else the whole seconds to wait (1 or more)."""
-        # TODO 2 (deck s5-w19-d4, predict "limit-key": count per visitor, and fill "door-in-fastapi": 429 says how
-        #   long to wait; deck s7-w26-d3, note "The crowd arrives all at once": the lock): do all of this inside
-        #   `with self.lock:`, so checking and counting happen as one step.
-        #   1. Keep only this visitor's times from the last hour: [t for t in self.asked.get(visitor, []) if t > now - HOUR]
-        #   2. If they already have per_hour of them, return how long until the oldest one leaves the hour:
-        #      max(1, math.ceil(oldest + HOUR - now)).
-        #   3. Otherwise add now to their list, save the list in self.asked[visitor], and return 0.
-        return 0
+        # TODO 2 FIXED:
+        with self.lock:
+            times = [t for t in self.asked.get(visitor, []) if t > now - HOUR]
+            if len(times) >= self.per_hour:
+                oldest = times[0]
+                return max(1, math.ceil(oldest + HOUR - now))
+            times.append(now)
+            self.asked[visitor] = times
+            return 0
 
 
 class SpendCap:
@@ -41,21 +43,23 @@ class SpendCap:
 
     def __init__(self, cap_micro, spent_micro=0):
         self.cap = cap_micro
-        self.spent = spent_micro      # paid so far: read from the log at start-up, so a restart can't reset the cap
+        # paid so far: read from the log at start-up, so a restart can't reset the cap
+        self.spent = spent_micro
         self.held = 0                 # set aside for calls that are still running
         self.lock = threading.Lock()
 
     def hold(self, most_micro):
         """Before a model call: True, with most_micro set aside, when the call can't take spending past the cap."""
-        # TODO 3 (deck s7-w26-d3, spot "cap-spot": check the cap BEFORE the model is called, and
-        #   note "The crowd arrives all at once"): inside `with self.lock:`, return False when
-        #   self.spent + self.held + most_micro is more than self.cap. Otherwise add most_micro to self.held and
-        #   return True. Setting the most a call can cost aside first is what keeps twenty calls at once, each
-        #   checking before any of them has paid, from passing the cap together.
-        return True
+        # TODO 3 FIXED:
+        with self.lock:
+            if self.spent + self.held + most_micro > self.cap:
+                return False
+            self.held += most_micro
+            return True
 
     def settle(self, held_micro, cost_micro):
         """After the call, whether it worked or not: give back what was set aside, and add what it really cost."""
-        # TODO 4 (deck s7-w26-d3, note "The crowd arrives all at once", like TODO 3): inside `with self.lock:`, take
-        #   held_micro away from self.held, and add cost_micro to self.spent.
-        pass
+        # TODO 4 FIXED:
+        with self.lock:
+            self.held -= held_micro
+            self.spent += cost_micro

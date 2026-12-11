@@ -35,24 +35,34 @@ HERE = Path(__file__).parent
 # ---------------------------------------------------------------- yours to change (README.md, Settings)
 VERSION = "1.0.0"
 NAME = "FRIDAY"
-ONE_LINE = "Plans the weekly carpool for six friends, from seeded notes."   # the problem it solves, 140 characters at most
-PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8000")     # your https:// address once it is deployed
-REPO_URL = "https://github.com/your-name/your-demo-repo"               # this repo, public, on your own account
-VIDEO_URL = "https://www.youtube.com/watch?v=your-video-id"            # the walkthrough: /tools/walkthrough-video.html
+# the problem it solves, 140 characters at most
+ONE_LINE = "Plans the weekly carpool for six friends, from seeded notes."
+# your https:// address once it is deployed
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8000")
+# this repo, public, on your own account
+REPO_URL = "https://github.com/your-name/your-demo-repo"
+# the walkthrough: /tools/walkthrough-video.html
+VIDEO_URL = "https://www.youtube.com/watch?v=your-video-id"
 COST_SHEET_URL = REPO_URL + "/blob/main/COSTS.md"
 CASE_STUDY_URL = REPO_URL + "/blob/main/CASE_STUDY.md"
-DIAGRAM_URL = PUBLIC_URL + "/static/system.png"                        # served from docs/system.png, below
+# served from docs/system.png, below
+DIAGRAM_URL = PUBLIC_URL + "/static/system.png"
 
-SPEND_CAP_USD = float(os.environ.get("SPEND_CAP_USD", "1.00"))   # the most this demo will ever spend; must be above 0
-QUESTIONS_PER_HOUR = 2   # per visitor, 2 to 60. Keep it low: every extra one is another question in the crowd check
+# the most this demo will ever spend; must be above 0
+SPEND_CAP_USD = float(os.environ.get("SPEND_CAP_USD", "1.00"))
+# per visitor, 2 to 60. Keep it low: every extra one is another question in the crowd check
+QUESTIONS_PER_HOUR = 2
 MAX_CHARS = 4000         # per question, 200 to 20000
 
 # Every part of FRIDAY and how it is right now: "ok", "degraded" (on its plan B, still answering) or "parked"
 # (off the stage). At least 5. Use your own parts and your keep / merge / park table (week 26, deck 1).
-PARTS = {"server": "ok", "database": "ok", "model": "ok", "backup model": "ok", "evals": "ok", "voice": "parked"}
+PARTS = {"server": "ok", "database": "ok", "model": "ok",
+         "backup model": "ok", "evals": "ok", "voice": "parked"}
 
-EVALS_FILE = HERE / "main-results.json"   # your week 10 eval run on main, committed after each merge
-MODEL_SLOTS = int(os.environ.get("MODEL_SLOTS", "4"))   # model calls at once: fit it to your free tier
+# your week 10 eval run on main, committed after each merge
+EVALS_FILE = HERE / "main-results.json"
+# model calls at once: fit it to your free tier
+MODEL_SLOTS = int(os.environ.get("MODEL_SLOTS", "4"))
 # ----------------------------------------------------------------
 
 SORRY_CAP = "Sorry, FRIDAY has used up its budget for this demo. Please come back another day."
@@ -76,10 +86,11 @@ def check_question(question, visitor):
     request is refused in a few milliseconds and never reaches the model."""
     if not isinstance(visitor, str) or not 1 <= len(visitor) <= 64:
         return 400, "visitor must be an id of 1 to 64 characters"
-    # TODO 1 (deck s7-w26-d3, spot "cap-spot": the length check comes before the model, and
-    #   reel "Before strangers arrive": so many words per question): return (400, "...") when question is not a
-    #   str, or is empty or only spaces (question.strip() == ""). Return (413, "...") when len(question) is more
-    #   than MAX_CHARS, with a message that says the limit. Otherwise return None.
+    # TODO 1 FIXED:
+    if not isinstance(question, str) or question.strip() == "":
+        return 400, "question must be a non-empty string"
+    if len(question) > MAX_CHARS:
+        return 413, f"question is too long: the limit is {MAX_CHARS} characters"
     return None
 
 
@@ -87,9 +98,11 @@ def answer(question):
     """Deck s7-w26-d3, note "The crowd arrives all at once": calls wait their turn for a slot, and nothing waits
     past the deadline (8 s for a slot + 10 s for the call is under the 20 s each answer has)."""
     if not SLOTS.acquire(timeout=8):                                    # wait for a slot, 8 s at most
-        return model.call_model(question, timeout=10, route="backup")   # week 21: the second route
+        # week 21: the second route
+        return model.call_model(question, timeout=10, route="backup")
     try:
-        return model.call_model(question, timeout=10)                   # week 21: a time limit on every call
+        # week 21: a time limit on every call
+        return model.call_model(question, timeout=10)
     finally:
         SLOTS.release()   # finally runs even when the call fails: always hand the slot back
 
@@ -111,26 +124,33 @@ def demo():
 def ask(body: dict = Body(default={})):
     started = time.perf_counter()
     question, visitor = body.get("question"), body.get("visitor")
-    problem = check_question(question, visitor)                        # 1. the question (TODO 1)
+    # 1. the question (TODO 1)
+    problem = check_question(question, visitor)
     if problem:
         status, message = problem
         return JSONResponse({"error": message}, status_code=status)
-    wait = VISITORS.take(visitor, NOW())                               # 2. this visitor's limit (TODO 2)
+    # 2. this visitor's limit (TODO 2)
+    wait = VISITORS.take(visitor, NOW())
     if wait > 0:
         return JSONResponse({"error": f"That's {QUESTIONS_PER_HOUR} questions this hour. Please try again in {wait} seconds.",
                              "retry_after_s": wait}, status_code=429, headers={"Retry-After": str(wait)})
     most = model.most_cost_micro(MAX_CHARS)
-    if not SPEND.hold(most):                                           # 3. the spend cap, before the call (TODO 3)
+    # 3. the spend cap, before the call (TODO 3)
+    if not SPEND.hold(most):
         return JSONResponse({"error": SORRY_CAP}, status_code=503)
     trace_id = uuid.uuid4().hex
     reply, cost = None, 0
     try:
-        reply = answer(question)                                       # 4. only now, the model
+        # 4. only now, the model
+        reply = answer(question)
         cost = reply["cost_micro"]
-    except Exception as e:   # a kind sorry, never a 500 (week 26, deck 1). A failed call is counted as costing 0:
-        log(f"{trace_id}: {type(e).__name__}: {e}")   # if your provider bills timeouts, count `most` here instead.
+    # a kind sorry, never a 500 (week 26, deck 1). A failed call is counted as costing 0:
+    except Exception as e:
+        # if your provider bills timeouts, count `most` here instead.
+        log(f"{trace_id}: {type(e).__name__}: {e}")
     finally:
-        SPEND.settle(most, cost)                                       # 5. give back the hold, pay the real cost (TODO 4)
+        # 5. give back the hold, pay the real cost (TODO 4)
+        SPEND.settle(most, cost)
     latency_ms = round((time.perf_counter() - started) * 1000)
     STORE.add(trace_id, NOW(), visitor, reply is not None, cost, latency_ms)
     if reply is None:
@@ -148,13 +168,12 @@ def latest_evals(path):
     """GET /demo/evals from week 10's report: the file your eval workflow writes, committed on main."""
     with open(path, encoding="utf-8") as f:
         report = json.load(f)
-    # TODO 7 (deck s3-w10-d5, spot "always-green": the report's "passed" and "cases", and note "ci-key": CI runs the
-    #   eval; week 10's starter, friday/evals/run.py, writes the file with "commit" and "finished_at" too): return
-    #   {"commit": report["commit"], "ran_at": report["finished_at"],
-    #    "suites": [{"name": "friday", "n": report["cases"], "passed": report["passed"]}]}
-    #   One suite per eval file you run: add more if you have them. The checker wants one with n of 50 or more,
-    #   a run from the last 14 days, and a commit that is in this repo.
-    raise NotImplementedError("TODO 7 in demo.py: latest_evals() should turn week 10's report into the contract's shape")
+    # TODO 7 FIXED:
+    return {
+        "commit": report["commit"],
+        "ran_at": report["finished_at"],
+        "suites": [{"name": "friday", "n": report["cases"], "passed": report["passed"]}],
+    }
 
 
 @router.get("/demo/evals")
