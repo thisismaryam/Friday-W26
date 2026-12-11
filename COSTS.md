@@ -1,21 +1,17 @@
 # What FRIDAY costs
 
-(Replace every line in brackets with your own numbers, each with a link to where it came from. Week 26, deck 3
-teaches fixed and variable costs, the cost per success and the spend cap.)
-
 | Part | Fixed or per answer | Price | Each month | Where the price comes from |
 |---|---|---|---|---|
-| [host] | [fixed] | [$ a month] | [$] | [link to the pricing page, and the date you read it] |
-| [model] | [per answer] | [$ per million tokens in and out] | [$] | [link, date] |
-| [coding agent] | [fixed] | [$, or $0 on a free tool] | [$] | [measured on: date, link] |
+| Fly.io Host | Fixed | $0 | $0 | Fly.io Free allowance (checked Dec 11, 2026) |
+| Groq API | Per answer | $0 | $0 | Groq Free tier for openai/gpt-oss-20b (checked Dec 11, 2026) |
+| Coding Agent | Fixed | $0 | $0 | N/A |
 
-**The month's total:** [$]
+**The month's total:** $0.00
 
-**Cost per successful answer:** [everything spent, divided by the answers that worked, from the log; the same number
-as `cost_per_success_usd` in `GET /demo/stats`, within a cent]
+**Cost per successful answer:** $0.00 (Because we are on free tiers, and `model.py` uses `(0, 0)` pricing).
 
-**The spend cap:** [`SPEND_CAP_USD` in `demo.py`, and what FRIDAY says when it is reached]
+**The spend cap:** `SPEND_CAP_USD` in `demo.py` is set to $1.00. When reached, FRIDAY returns: "Sorry, FRIDAY has used up its budget for this demo. Please come back another day."
 
-**Limits per visitor:** [questions an hour, characters per question]
+**Limits per visitor:** 2 questions an hour, 4000 characters per question.
 
-**With 10 times the visitors:** [what grows, what stays the same, and the new total]
+**With 10 times the visitors:** The cost remains $0, but we would hit Groq's rate limit. We would need to add a paid API key, which would cost roughly $0.15 per 1 million tokens.

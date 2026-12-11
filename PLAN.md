@@ -1,23 +1,23 @@
 # PLAN
 
-(Already have a `PLAN.md` from your last project? Keep yours and add the section below to it.)
-
 ## Week 26
 
-(Replace every line in brackets with your own words. Week 26, deck 1 teaches the design review.)
+**The demo question:** Can a student understand a complex SQL or Algebra concept and test their understanding?
 
-**The demo question:** [one sentence a stranger has lived, for example: who drives the carpool on Tuesday?]
+**Who will be in the audience:** Computer Science students and self-taught developers.
 
-**Who will be in the audience:** [a class, a club, a meetup, a stream]
-
-**A good answer looks like:** [what the visitor sees, and how fast]
+**A good answer looks like:** The visitor asks a question about a seeded topic, gets a clear explanation, and the answer is returned in under 1 second.
 
 ### Design review
 
 | Part | Why it's here | What happens when it dies | What it costs each month | Keep, merge or park |
 |---|---|---|---|---|
-| [server] | [the person it helps, in one sentence] | [what stops; mark a single point of failure, and its plan B] | [$] | [keep] |
+| Server (Fly.io) | Hosts the FastAPI app. | The whole app goes down. Plan B: Redeploy locally. | $0 (Free tier) | Keep |
+| Database (SQLite) | Logs trace IDs and spend cap. | Spend cap resets, stats fail. Plan B: Wipe and restart. | $0 (Included) | Keep |
+| Model (Groq) | Generates the exam answers. | The app returns 503. Plan B: Switch to backup model route. | $0 (Free tier) | Keep |
+| Evals | Proves the app works. | `/demo/evals` returns 404. | $0 | Keep |
+| Voice | Text-to-speech for questions. | Nothing, it's not built yet. | $0 | Park |
 
-**Single point of failure and its plan B:** [at least one]
+**Single point of failure and its plan B:** The Fly.io hosting. If the Fly machine crashes or runs out of credits, the app goes offline. Plan B is to run it locally and use a tunneling service (like ngrok) or deploy to Render.
 
-**Feature freeze from:** [a date before demo day. From then on: no new parts, only fixes.]
+**Feature freeze from:** December 15, 2026.
